@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ form_obj.course_name }} Feedback</title>
+
+  {% load static %}
+
+  <style>
+    :root{
+      /* Standard brand palette (no neon) */
+      --brand-blue:#1f4fbf;
+      --brand-blue-dark:#163a8f;
+      --brand-blue-soft:#eaf1ff;
+
+      --brand-yellow:#f6c400;
+      --brand-yellow-soft:#fff2bf;
+
+      --bg:#f7f9ff;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#5b6475;
+      --border:rgba(15, 23, 42, 0.10);
+      --shadow: 0 18px 60px rgba(15, 23, 42, 0.10);
+
+      --radius:20px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color: var(--text);
+      background:
+        radial-gradient(900px 520px at 10% 10%, rgba(31,79,191,0.12), transparent 55%),
+        radial-gradient(900px 520px at 90% 0%, rgba(246,196,0,0.12), transparent 55%),
+        linear-gradient(180deg, #ffffff 0%, var(--bg) 70%, #ffffff 100%);
+      overflow-x:hidden;
+    }
+
+    /* Soft animated accents (standard, subtle) */
+    .bg-orbs{
+      position:fixed; inset:0;
+      pointer-events:none;
+      z-index:0;
+      overflow:hidden;
+    }
+    .orb{
+      position:absolute;
+      width:520px; height:520px;
+      border-radius:50%;
+      filter: blur(34px);
+      opacity:.55;
+      animation: float 14s ease-in-out infinite alternate;
+    }
+    .orb.blue{
+      left:-220px; top:-220px;
+      background: radial-gradient(circle at 35% 35%, rgba(31,79,191,0.32), rgba(31,79,191,0.02));
+      animation-duration: 16s;
+    }
+    .orb.yellow{
+      right:-240px; top:-200px;
+      background: radial-gradient(circle at 35% 35%, rgba(246,196,0,0.28), rgba(246,196,0,0.02));
+      animation-duration: 18s;
+    }
+    .orb.blue2{
+      left:38%; bottom:-360px;
+      width:640px; height:640px;
+      background: radial-gradient(circle at 35% 35%, rgba(22,58,143,0.18), rgba(22,58,143,0.01));
+      animation-duration: 20s;
+    }
+    @keyframes float{
+      from{ transform: translate(0,0) scale(1); }
+      to{ transform: translate(30px, 18px) scale(1.03); }
+    }
+
+    .page{
+      position:relative;
+      z-index:1;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 26px 16px 30px;
+    }
+
+    /* Top bar */
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .brand{
+      display:flex;
+      align-items:center;
+      gap: 14px;
+      min-width:0;
+    }
+
+    /* ✅ Logo WITHOUT container (large + clean) */
+    .logo{
+      width: 112px;
+      height: 58px;
+      object-fit: contain;
+      display:block;
+      filter: drop-shadow(0 10px 18px rgba(15,23,42,0.16));
+    }
+
+    .brand-text{
+      display:flex;
+      flex-direction:column;
+      line-height:1.1;
+      min-width:0;
+    }
+    .brand-text .title{
+      margin:0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--brand-blue-dark);
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      max-width: 54vw;
+    }
+    .brand-text .sub{
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .batch-pill{
+      display:inline-flex;
+      align-items:center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+      white-space:nowrap;
+      font-size: 13px;
+      color: #24324a;
+      font-weight: 700;
+    }
+    .batch-dot{
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--brand-yellow);
+      box-shadow: 0 0 0 6px rgba(246,196,0,0.18);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+    @keyframes pulse{
+      0%,100%{ transform: scale(1); }
+      50%{ transform: scale(1.12); }
+    }
+
+    /* Main layout */
+    .shell{
+      background: rgba(255,255,255,0.75);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      backdrop-filter: blur(8px);
+    }
+
+    /* ✅ One clean header line (no split "Feedback"/"Batch") */
+    .shell-head{
+      padding: 22px 22px 18px;
+      background:
+        linear-gradient(90deg, rgba(31,79,191,0.10), rgba(246,196,0,0.10));
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 14px;
+    }
+
+    .shell-head h2{
+      margin:0;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+      color: #0b1b3a;
+      font-weight: 850;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .mini-batch{
+      font-size: 13px;
+      color: #24324a;
+      font-weight: 750;
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(15,23,42,0.10);
+      padding: 8px 12px;
+      border-radius: 999px;
+    }
+
+    /* subtle moving highlight line */
+    .scanline{
+      height: 2px;
+      background: linear-gradient(90deg, transparent, rgba(31,79,191,0.55), rgba(246,196,0,0.55), transparent);
+      background-size: 200% 100%;
+      animation: scan 6.5s ease-in-out infinite;
+    }
+    @keyframes scan{
+      0%{ background-position: 0% 50%; opacity: .45; }
+      50%{ background-position: 100% 50%; opacity: .75; }
+      100%{ background-position: 0% 50%; opacity: .45; }
+    }
+
+    .shell-body{
+      display:grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 0;
+      min-height: 420px;
+    }
+
+    /* Left form area */
+    .form-area{
+      padding: 22px;
+      background: #fff;
+    }
+
+    /* Right image area */
+    .image-area{
+      padding: 22px;
+      background:
+        radial-gradient(600px 380px at 20% 20%, rgba(31,79,191,0.12), transparent 60%),
+        radial-gradient(600px 380px at 80% 30%, rgba(246,196,0,0.14), transparent 60%),
+        linear-gradient(180deg, #ffffff 0%, rgba(234,241,255,0.55) 100%);
+      border-left: 1px solid rgba(15, 23, 42, 0.08);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap: 14px;
+    }
+
+    .image-card{
+      border-radius: 18px;
+      overflow:hidden;
+      border: 1px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 16px 44px rgba(15, 23, 42, 0.10);
+      background: #fff;
+    }
+    .image-card img{
+      width:100%;
+      height: 260px;
+      object-fit: cover;
+      display:block;
+    }
+
+    .image-copy{
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .image-copy b{ color: #0b1b3a; }
+
+    /* Form styling (works with form.as_p) */
+    form p{ margin: 0 0 14px; }
+    label{
+      display:block;
+      font-weight: 800;
+      font-size: 13px;
+      color: #24324a;
+      margin: 0 0 7px;
+    }
+
+    input[type="text"], input[type="email"], input[type="number"], select, textarea{
+      width:100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      background: #fff;
+      color: #0f172a;
+      outline:none;
+      transition: box-shadow .14s ease, border-color .14s ease, transform .14s ease;
+    }
+    textarea{ min-height: 110px; resize: vertical; }
+
+    input:focus, select:focus, textarea:focus{
+      border-color: rgba(31,79,191,0.55);
+      box-shadow: 0 0 0 4px rgba(31,79,191,0.14);
+      transform: translateY(-1px);
+    }
+
+    /* Django errors */
+    .errorlist{
+      margin: 8px 0 0;
+      padding: 10px 12px;
+      list-style:none;
+      border-radius: 12px;
+      background: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.20);
+      color: rgba(127, 29, 29, 0.95);
+      font-size: 13px;
+    }
+
+    .divider{
+      height: 1px;
+      margin: 16px 0;
+      background: rgba(15, 23, 42, 0.10);
+    }
+
+    .actions{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .hint{
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    button[type="submit"]{
+      border:0;
+      cursor:pointer;
+      font-weight: 900;
+      letter-spacing: .2px;
+      padding: 12px 18px;
+      border-radius: 12px;
+      color:#0b1b3a;
+      background: linear-gradient(135deg, var(--brand-yellow), #ffe38f);
+      box-shadow: 0 14px 32px rgba(246,196,0,0.25);
+      position:relative;
+      overflow:hidden;
+      transition: transform .16s ease, box-shadow .16s ease;
+    }
+    button[type="submit"]::after{
+      content:"";
+      position:absolute;
+      inset:-60%;
+      background: linear-gradient(120deg, transparent 40%, rgba(255,255,255,0.65) 50%, transparent 60%);
+      transform: translateX(-60%) rotate(10deg);
+      animation: shine 3.1s ease-in-out infinite;
+    }
+    @keyframes shine{
+      0%{ opacity:0; transform: translateX(-60%) rotate(10deg); }
+      25%{ opacity:1; }
+      55%{ opacity:1; }
+      100%{ opacity:0; transform: translateX(60%) rotate(10deg); }
+    }
+    button[type="submit"]:hover{
+      transform: translateY(-2px);
+      box-shadow: 0 18px 42px rgba(246,196,0,0.30);
+    }
+    button[type="submit"]:active{
+      transform: translateY(0);
+    }
+
+    .footer{
+      text-align:center;
+      margin-top: 18px;
+      padding: 10px 0 0;
+      color: rgba(15, 23, 42, 0.55);
+      font-size: 12.5px;
+    }
+
+    /* Responsive */
+    @media (max-width: 980px){
+      .shell-body{ grid-template-columns: 1fr; }
+      .image-area{
+        border-left: 0;
+        border-top: 1px solid rgba(15, 23, 42, 0.08);
+      }
+      .image-card img{ height: 220px; }
+    }
+
+    @media (max-width: 720px){
+      .topbar{ flex-direction:column; align-items:flex-start; }
+      .brand-text .title{ max-width: 86vw; }
+      .shell-head h2{ font-size: 22px; }
+      .logo{ width: 120px; height: 54px; }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Soft animated background accents -->
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="orb blue"></div>
+    <div class="orb yellow"></div>
+    <div class="orb blue2"></div>
+  </div>
+
+  <div class="page">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div class="brand">
+        <!-- ✅ Logo directly (no container) -->
+        <img class="logo" src="{% static 'feedback/images/LOGO.jpeg' %}" alt="Lakshya Logo">
+
+        <div class="brand-text">
+          <p class="title">{{ form_obj.course_name }} Feedback</p>
+          <p class="sub">We value your experience — help us improve with your feedback.</p>
+        </div>
+      </div>
+
+      <div class="batch-pill" title="Batch">
+        <span class="batch-dot"></span>
+        Batch: {{ form_obj.batch }}
+      </div>
+    </div>
+
+    <!-- Main shell -->
+    <div class="shell">
+      <div class="shell-head">
+        <!-- ✅ single line header (no line separation) -->
+        <h2>Feedback: {{ form_obj.course_name }}</h2>
+
+        <!-- ✅ batch stays aligned neatly (not on new line) -->
+        <div class="mini-batch">Batch: {{ form_obj.batch }}</div>
+      </div>
+
+      <div class="scanline" aria-hidden="true"></div>
+
+      <div class="shell-body">
+
+        <!-- FORM AREA -->
+        <div class="form-area">
+          <form method="post">
+            {% csrf_token %}
+
+            <!-- ✅ Functionality unchanged -->
+            {{ form.as_p }}
+
+            <div class="divider"></div>
+
+            <div class="actions">
+              <div class="hint">Secure form • Your response is confidential.</div>
+              <button type="submit">Submit</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- IMAGE AREA -->
+        <div class="image-area">
+          <div class="image-card">
+            <!-- ✅ Your file name: "feedback img" (use a safe path name) -->
+            <img src="{% static 'feedback/images/feedback_img.png' %}" alt="Feedback">
+          </div>
+
+          <div class="image-copy">
+            <b>Thank you!</b> Your feedback helps us refine the learning experience and support every student better.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      © 2026 Lakshya Institute of Commerce. All rights reserved.
+    </div>
+
+  </div>
+</body>
+</html>

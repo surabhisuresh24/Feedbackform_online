@@ -1,0 +1,85 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block content %}
+  <h1>{{ title }}</h1>
+
+  <p>
+    <b>Course:</b> {{ form_obj.course_name }} &nbsp;&nbsp;
+    <b>Batch:</b> {{ form_obj.batch }}
+  </p>
+
+  <div style="margin: 12px 0; display:flex; gap:12px; flex-wrap:wrap;">
+    <a class="button" href="{{ back_url }}">⬅ Back</a>
+    <a class="button" href="{{ csv_url }}">⬇ Download CSV</a>
+
+    <form method="post" action="{{ delete_all_url }}" style="display:inline;">
+      {% csrf_token %}
+      <button class="button" type="submit"
+              onclick="return confirm('Delete ALL responses for this form?');">
+        🗑 Delete ALL Responses (This Form)
+      </button>
+    </form>
+  </div>
+
+  <hr>
+
+  <form method="post" action="{{ delete_selected_url }}">
+    {% csrf_token %}
+
+    <div style="margin: 10px 0;">
+      <button class="button" type="submit"
+              onclick="return confirm('Delete selected responses?');">
+        🗑 Delete Selected Responses
+      </button>
+    </div>
+
+    {% for item in report %}
+      <div style="border:1px solid #333; border-radius:8px; padding:12px; margin:12px 0;">
+        <div style="display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap;">
+          <div>
+            <label style="display:flex; gap:8px; align-items:center;">
+              <input type="checkbox" name="submission_ids" value="{{ item.submission.id }}">
+              <b>{{ item.submission.student_name }}</b>
+              ({{ item.submission.student_email }}) —
+              <span>{{ item.submission.submitted_at }}</span>
+            </label>
+            <div style="opacity:.8;">
+              Phone: {{ item.submission.student_phone }}
+            </div>
+          </div>
+
+          <form method="post" action="{{ item.delete_url }}">
+            {% csrf_token %}
+            <button type="submit"
+                    class="button"
+                    onclick="return confirm('Delete this response?');">
+              Delete
+            </button>
+          </form>
+        </div>
+
+        <table style="width:100%; margin-top:10px;">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Item (Person/Question)</th>
+              <th style="text-align:left;">Rating</th>
+              <th style="text-align:left;">Remarks/Answer</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in item.rows %}
+              <tr>
+                <td>{{ r.item }}</td>
+                <td>{{ r.rating }}</td>
+                <td>{{ r.remarks }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% empty %}
+      <p>No submissions found for this form.</p>
+    {% endfor %}
+  </form>
+{% endblock %}
